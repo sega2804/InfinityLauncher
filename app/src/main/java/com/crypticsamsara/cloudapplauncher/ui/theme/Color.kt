@@ -1,4 +1,4 @@
-package com.crypticsamsara.sync2applauncher.ui.theme
+package com.crypticsamsara.cloudapplauncher.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

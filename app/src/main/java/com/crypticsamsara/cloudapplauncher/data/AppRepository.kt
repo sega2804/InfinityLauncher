@@ -1,4 +1,4 @@
-package com.crypticsamsara.sync2applauncher.data
+package com.crypticsamsara.cloudapplauncher.data
 
 import android.content.Context
 import android.content.Intent

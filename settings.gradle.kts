@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Sync2app Launcher"
+rootProject.name = "CloudApp Launcher"
 include(":app")
  

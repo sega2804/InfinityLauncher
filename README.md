@@ -1,4 +1,4 @@
-# Sync2app Launcher (LauncherSync)
+# CloudApp Launcher (LauncherCloud)
 
 A modern, high-performance Android launcher for AOSP builds, Android TV boxes, tablets, digital signage, kiosks, and smart displays. Built entirely with Jetpack Compose, it provides a clean, TV-friendly home screen with reliable auto-boot behavior.
 
@@ -17,7 +17,7 @@ A modern, high-performance Android launcher for AOSP builds, Android TV boxes, t
 
 ## Overview
 
-Sync2app Launcher replaces the default home screen on devices that need a dependable, minimal, remote-friendly interface. It is designed for environments where a device must power on and immediately present, or launch, a specific application without user intervention.
+CloudApp Launcher replaces the default home screen on devices that need a dependable, minimal, remote-friendly interface. It is designed for environments where a device must power on and immediately present, or launch, a specific application without user intervention.
 
 Typical use cases:
 
@@ -72,13 +72,13 @@ The app follows the MVVM pattern:
 ## Project Structure
 
 ```text
-Sync2appLauncher/
+CloudAppLauncher/
 ├── app/
 │   ├── build.gradle.kts                  # App-level Gradle configuration
 │   └── src/
 │       └── main/
 │           ├── AndroidManifest.xml       # Launcher intent filters, boot receiver, overlay permissions
-│           ├── java/com/crypticsamsara/sync2applauncher/
+│           ├── java/com/crypticsamsara/cloudapplauncher/
 │           │   ├── MainActivity.kt       # Entry point, edge-to-edge, overlay permission handler
 │           │   ├── BootReceiver.kt       # Handles BOOT_COMPLETED and auto-launches target app
 │           │   ├── data/
@@ -106,7 +106,7 @@ Sync2appLauncher/
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/sega2804/LauncherSync.git
+   git clone https://github.com/sega2804/LauncherCloud.git
    ```
 
 2. Open the project in Android Studio.
@@ -117,7 +117,7 @@ Sync2appLauncher/
 
 1. Install and open the app.
 2. When prompted, grant the overlay permission so the launcher can start apps from the background.
-3. Press the Home button and select Sync2app Launcher as the default home app.
+3. Press the Home button and select CloudApp Launcher as the default home app.
 4. Use the D-pad or remote to browse the app grid and the spotlight banner.
 5. Long-press an app card to set it as the startup application, or long-press the current one to clear it.
 6. Reboot the device to confirm the selected app launches automatically after the configured delay.

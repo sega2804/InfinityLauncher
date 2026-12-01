@@ -1,4 +1,4 @@
-package com.crypticsamsara.sync2applauncher
+package com.crypticsamsara.cloudapplauncher
 
 import android.content.BroadcastReceiver
 import android.content.Context

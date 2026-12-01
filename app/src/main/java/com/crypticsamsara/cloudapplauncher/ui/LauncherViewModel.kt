@@ -1,11 +1,11 @@
-package com.crypticsamsara.sync2applauncher.ui
+package com.crypticsamsara.cloudapplauncher.ui
 
 import android.app.Application
 import android.content.Intent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.crypticsamsara.sync2applauncher.data.AppItem
-import com.crypticsamsara.sync2applauncher.data.AppRepository
+import com.crypticsamsara.cloudapplauncher.data.AppItem
+import com.crypticsamsara.cloudapplauncher.data.AppRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -1,4 +1,4 @@
-package com.crypticsamsara.sync2applauncher
+package com.crypticsamsara.cloudapplauncher
 
 import android.content.Intent
 import android.net.Uri
@@ -9,9 +9,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import com.crypticsamsara.sync2applauncher.ui.LauncherScreen
-import com.crypticsamsara.sync2applauncher.ui.LauncherViewModel
-import com.crypticsamsara.sync2applauncher.ui.theme.Sync2appLauncherTheme
+import com.crypticsamsara.cloudapplauncher.ui.LauncherScreen
+import com.crypticsamsara.cloudapplauncher.ui.LauncherViewModel
+import com.crypticsamsara.cloudapplauncher.ui.theme.CloudAppLauncherTheme
 
 class MainActivity : ComponentActivity() {
     private val viewModel: LauncherViewModel by viewModels()
@@ -23,7 +23,7 @@ class MainActivity : ComponentActivity() {
         requestOverlayPermissionIfNeeded()
 
         setContent {
-            Sync2appLauncherTheme {
+            CloudAppLauncherTheme {
                 LauncherScreen(viewModel = viewModel)
             }
         }

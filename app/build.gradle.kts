@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "com.crypticsamsara.sync2applauncher"
+    namespace = "com.crypticsamsara.cloudapplauncher"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "com.crypticsamsara.sync2applauncher"
+        applicationId = "com.crypticsamsara.cloudapplauncher"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
