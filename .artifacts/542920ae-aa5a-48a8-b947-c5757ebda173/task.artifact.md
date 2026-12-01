@@ -1,5 +1,0 @@
-- `[ ]` Task 1: Update dependencies and AndroidManifest.xml for TV launcher support and Coil image loading
-- `[ ]` Task 2: Implement AppRepository to query installed applications via PackageManager
-- `[ ]` Task 3: Implement LauncherViewModel for managing app list and user actions
-- `[ ]` Task 4: Implement 10-foot TV UI (LauncherScreen) with focus scaling and D-pad navigation
-- `[ ]` Task 5: Wire MainActivity and verify build & functionality
