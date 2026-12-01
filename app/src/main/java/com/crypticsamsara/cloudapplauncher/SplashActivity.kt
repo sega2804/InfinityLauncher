@@ -12,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,7 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.crypticsamsara.cloudapplauncher.ui.theme.CloudAppLauncherTheme
+import com.crypticsamsara.cloudapplauncher.ui.theme.*
 import kotlinx.coroutines.delay
 
 @SuppressLint("CustomSplashScreen")
@@ -71,7 +70,7 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(Color(0xFF1E222D), Color(0xFF0F1115))
+                    colors = listOf(Color(0xFF22201D), Color(0xFF121110))
                 )
             ),
         contentAlignment = Alignment.Center
@@ -89,7 +88,7 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
                     .clip(CircleShape)
                     .background(
                         Brush.radialGradient(
-                            colors = listOf(Color(0xFF4C566A), Color(0xFF2E3440))
+                            colors = listOf(CloudTerracotta, Color(0xFF3B3733))
                         )
                     ),
                 contentAlignment = Alignment.Center
@@ -104,7 +103,7 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
 
             Text(
                 text = "Cloud Launcher",
-                color = Color.White,
+                color = CloudCream,
                 fontSize = 36.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -113,14 +112,14 @@ fun SplashScreen(onSplashFinished: () -> Unit) {
 
             Text(
                 text = "Next-Gen AOSP Box Experience",
-                color = Color.LightGray,
+                color = CloudTextMuted,
                 fontSize = 16.sp
             )
 
             Spacer(modifier = Modifier.height(48.dp))
 
             CircularProgressIndicator(
-                color = MaterialTheme.colorScheme.primary,
+                color = CloudTerracotta,
                 strokeWidth = 3.dp,
                 modifier = Modifier.size(36.dp)
             )
