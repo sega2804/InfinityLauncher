@@ -5,7 +5,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -74,7 +73,6 @@ enum class LauncherTab {
 @Composable
 fun LauncherScreen(viewModel: LauncherViewModel) {
     var selectedTab by remember { mutableStateOf(LauncherTab.Home) }
-    var isMenuExpanded by remember { mutableStateOf(true) }
     val apps by viewModel.filteredApps.collectAsState()
     val allAppsRaw by viewModel.apps.collectAsState()
     val favoriteApps by viewModel.favoriteApps.collectAsState()
@@ -143,31 +141,12 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                     )
             )
 
-            Row(modifier = Modifier.fillMaxSize()) {
-                // Left Navigation Rail
-                CloudNavigationRail(
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it },
-                    onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
-                    isMenuExpanded = isMenuExpanded,
-                    onToggleMenu = { isMenuExpanded = !isMenuExpanded }
-                )
-
-                // Divider line
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .fillMaxHeight()
-                        .background(Color(0x33FFFFFF))
-                )
-
-                // Main Content Pane
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(28.dp)
-                ) {
+            // Main Content Pane
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(28.dp)
+            ) {
                     Crossfade(targetState = selectedTab, label = "tabCrossfade") { tab ->
                         when (tab) {
                             LauncherTab.Home -> HomeView(
@@ -274,107 +253,6 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                         )
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-fun CloudNavigationRail(
-    selectedTab: LauncherTab,
-    onTabSelected: (LauncherTab) -> Unit,
-    onOpenDrawer: () -> Unit,
-    isMenuExpanded: Boolean,
-    onToggleMenu: () -> Unit
-) {
-    val railWidth by animateDpAsState(
-        targetValue = if (isMenuExpanded) 220.dp else 80.dp,
-        label = "railWidth"
-    )
-
-    Column(
-        modifier = Modifier
-            .width(railWidth)
-            .fillMaxHeight()
-            .background(Color(0x99171614))
-            .padding(vertical = 28.dp, horizontal = if (isMenuExpanded) 12.dp else 16.dp),
-        horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(
-            verticalArrangement = Arrangement.spacedBy(28.dp)
-        ) {
-            // Brand Logo Header & Toggle Button
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .clickable { onToggleMenu() }
-                    .padding(8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(CircleShape)
-                        .background(
-                            Brush.radialGradient(
-                                colors = listOf(CloudTerracotta, Color(0xFF3B3733))
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Menu,
-                        contentDescription = "Menu",
-                        tint = CloudCream,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
-                if (isMenuExpanded) {
-                    Column {
-                        Text(
-                            text = "Cloud",
-                            color = CloudCream,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Launcher",
-                            color = CloudTerracotta,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-
-            // Navigation Items
-            Column(
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                NavRailItem(
-                    label = "Home",
-                    icon = Icons.Default.Home,
-                    isSelected = selectedTab == LauncherTab.Home,
-                    isExpanded = isMenuExpanded,
-                    onClick = { onTabSelected(LauncherTab.Home) }
-                )
-                NavRailItem(
-                    label = "All Apps",
-                    icon = Icons.Default.Apps,
-                    isSelected = selectedTab == LauncherTab.AllApps,
-                    isExpanded = isMenuExpanded,
-                    onClick = { onTabSelected(LauncherTab.AllApps) }
-                )
-                NavRailItem(
-                    label = "Settings",
-                    icon = Icons.Default.Settings,
-                    isSelected = selectedTab == LauncherTab.Settings,
-                    isExpanded = isMenuExpanded,
-                    onClick = { onTabSelected(LauncherTab.Settings) }
-                )
-            }
         }
     }
 }
@@ -451,71 +329,6 @@ fun CloudDrawerContent(
         ) {
             Text(currentTime, color = CloudCream, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text(currentDate, color = CloudTextMuted, fontSize = 12.sp)
-        }
-    }
-}
-
-@Composable
-fun NavRailItem(
-    label: String,
-    icon: ImageVector,
-    isSelected: Boolean,
-    isExpanded: Boolean,
-    onClick: () -> Unit
-) {
-    var isFocused by remember { mutableStateOf(false) }
-    var isHovered by remember { mutableStateOf(false) }
-    val active = isSelected || isFocused || isHovered
-    val scale by animateFloatAsState(targetValue = if (active) 1.04f else 1.0f, label = "scale")
-
-    Surface(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .scale(scale)
-            .onFocusChanged { isFocused = it.isFocused }
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        when (event.type) {
-                            androidx.compose.ui.input.pointer.PointerEventType.Enter -> isHovered = true
-                            androidx.compose.ui.input.pointer.PointerEventType.Exit -> isHovered = false
-                        }
-                    }
-                }
-            }
-            .focusable(),
-        shape = RoundedCornerShape(12.dp),
-        color = when {
-            isSelected -> CloudTerracotta
-            active -> Color(0x33FFFFFF)
-            else -> Color.Transparent
-        },
-        border = if (isFocused) BorderStroke(1.dp, CloudCream) else null
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = if (isExpanded) 14.dp else 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (isExpanded) Arrangement.spacedBy(12.dp) else Arrangement.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = if (isSelected) Color.White else CloudTextWhite,
-                modifier = Modifier.size(22.dp)
-            )
-            if (isExpanded) {
-                Text(
-                    text = label,
-                    color = if (isSelected) Color.White else CloudTextWhite,
-                    fontSize = 15.sp,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                )
-            }
         }
     }
 }
