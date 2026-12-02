@@ -5,11 +5,14 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
@@ -71,11 +74,13 @@ enum class LauncherTab {
 @Composable
 fun LauncherScreen(viewModel: LauncherViewModel) {
     var selectedTab by remember { mutableStateOf(LauncherTab.Home) }
+    var isMenuExpanded by remember { mutableStateOf(true) }
     val apps by viewModel.filteredApps.collectAsState()
     val allAppsRaw by viewModel.apps.collectAsState()
     val favoriteApps by viewModel.favoriteApps.collectAsState()
     val favoritePackages by viewModel.favoritePackages.collectAsState()
     val spotlightApp by viewModel.spotlightApp.collectAsState()
+    val spotlightPackage by viewModel.spotlightPackage.collectAsState()
     val autoStartPackage by viewModel.autoStartPackage.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val context = LocalContext.current
@@ -143,7 +148,9 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                 CloudNavigationRail(
                     selectedTab = selectedTab,
                     onTabSelected = { selectedTab = it },
-                    onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
+                    onOpenDrawer = { coroutineScope.launch { drawerState.open() } },
+                    isMenuExpanded = isMenuExpanded,
+                    onToggleMenu = { isMenuExpanded = !isMenuExpanded }
                 )
 
                 // Divider line
@@ -167,11 +174,15 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
                                 apps = allAppsRaw,
                                 favoriteApps = favoriteApps,
                                 spotlightApp = spotlightApp,
+                                favoritePackages = favoritePackages,
+                                spotlightPackage = spotlightPackage,
                                 autoStartPackage = autoStartPackage,
                                 currentTime = currentTime,
                                 currentDate = currentDate,
                                 onAppClick = { viewModel.launchApp(it, context) },
                                 onAppLongClick = { selectedAppForDialog = it },
+                                onToggleFavorite = { viewModel.toggleFavorite(it) },
+                                onSetSpotlightApp = { viewModel.setSpotlightApp(it) },
                                 onNavigateToAllApps = { selectedTab = LauncherTab.AllApps },
                                 onNavigateToSettings = { selectedTab = LauncherTab.Settings },
                                 onOpenDrawer = { coroutineScope.launch { drawerState.open() } }
@@ -272,27 +283,34 @@ fun LauncherScreen(viewModel: LauncherViewModel) {
 fun CloudNavigationRail(
     selectedTab: LauncherTab,
     onTabSelected: (LauncherTab) -> Unit,
-    onOpenDrawer: () -> Unit
+    onOpenDrawer: () -> Unit,
+    isMenuExpanded: Boolean,
+    onToggleMenu: () -> Unit
 ) {
+    val railWidth by animateDpAsState(
+        targetValue = if (isMenuExpanded) 220.dp else 80.dp,
+        label = "railWidth"
+    )
+
     Column(
         modifier = Modifier
-            .width(200.dp)
+            .width(railWidth)
             .fillMaxHeight()
             .background(Color(0x99171614))
-            .padding(vertical = 28.dp, horizontal = 12.dp),
+            .padding(vertical = 28.dp, horizontal = if (isMenuExpanded) 12.dp else 16.dp),
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(28.dp)
         ) {
-            // Brand Logo Header
+            // Brand Logo Header & Toggle Button
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onOpenDrawer() }
+                    .clickable { onToggleMenu() }
                     .padding(8.dp)
             ) {
                 Box(
@@ -307,25 +325,27 @@ fun CloudNavigationRail(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Cloud,
-                        contentDescription = "Cloud",
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = "Menu",
                         tint = CloudCream,
                         modifier = Modifier.size(24.dp)
                     )
                 }
-                Column {
-                    Text(
-                        text = "Cloud",
-                        color = CloudCream,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = "Launcher",
-                        color = CloudTerracotta,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                if (isMenuExpanded) {
+                    Column {
+                        Text(
+                            text = "Cloud",
+                            color = CloudCream,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "Launcher",
+                            color = CloudTerracotta,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
 
@@ -337,18 +357,21 @@ fun CloudNavigationRail(
                     label = "Home",
                     icon = Icons.Default.Home,
                     isSelected = selectedTab == LauncherTab.Home,
+                    isExpanded = isMenuExpanded,
                     onClick = { onTabSelected(LauncherTab.Home) }
                 )
                 NavRailItem(
                     label = "All Apps",
                     icon = Icons.Default.Apps,
                     isSelected = selectedTab == LauncherTab.AllApps,
+                    isExpanded = isMenuExpanded,
                     onClick = { onTabSelected(LauncherTab.AllApps) }
                 )
                 NavRailItem(
                     label = "Settings",
                     icon = Icons.Default.Settings,
                     isSelected = selectedTab == LauncherTab.Settings,
+                    isExpanded = isMenuExpanded,
                     onClick = { onTabSelected(LauncherTab.Settings) }
                 )
             }
@@ -437,6 +460,7 @@ fun NavRailItem(
     label: String,
     icon: ImageVector,
     isSelected: Boolean,
+    isExpanded: Boolean,
     onClick: () -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
@@ -474,9 +498,9 @@ fun NavRailItem(
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = if (isExpanded) 14.dp else 12.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = if (isExpanded) Arrangement.spacedBy(12.dp) else Arrangement.Center
         ) {
             Icon(
                 imageVector = icon,
@@ -484,12 +508,14 @@ fun NavRailItem(
                 tint = if (isSelected) Color.White else CloudTextWhite,
                 modifier = Modifier.size(22.dp)
             )
-            Text(
-                text = label,
-                color = if (isSelected) Color.White else CloudTextWhite,
-                fontSize = 15.sp,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-            )
+            if (isExpanded) {
+                Text(
+                    text = label,
+                    color = if (isSelected) Color.White else CloudTextWhite,
+                    fontSize = 15.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                )
+            }
         }
     }
 }
@@ -499,191 +525,379 @@ fun HomeView(
     apps: List<AppItem>,
     favoriteApps: List<AppItem>,
     spotlightApp: AppItem?,
+    favoritePackages: Set<String>,
+    spotlightPackage: String?,
     autoStartPackage: String?,
     currentTime: String,
     currentDate: String,
     onAppClick: (AppItem) -> Unit,
     onAppLongClick: (AppItem) -> Unit,
+    onToggleFavorite: (String) -> Unit,
+    onSetSpotlightApp: (String?) -> Unit,
     onNavigateToAllApps: () -> Unit,
     onNavigateToSettings: () -> Unit,
     onOpenDrawer: () -> Unit
 ) {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.SpaceBetween
+    var showEditDialog by remember { mutableStateOf(false) }
+
+    val displayApps = if (favoriteApps.isNotEmpty()) favoriteApps else apps.take(8)
+    val heroApp = spotlightApp ?: displayApps.firstOrNull() ?: apps.firstOrNull()
+    val gridApps = displayApps.filter { it.packageName != heroApp?.packageName }.take(6)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 24.dp, vertical = 12.dp)
     ) {
-        // Top Header Row
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Column {
-                Text(
-                    text = currentDate,
-                    color = CloudCream,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.SemiBold
-                )
+            // Top Header Row with Menu Drawer Button
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    QuickIconButton(icon = Icons.Default.Menu, onClick = onOpenDrawer)
+                    Text(
+                        text = "cloudappOS",
+                        color = CloudCream,
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
                 Text(
                     text = currentTime,
                     color = Color.White,
-                    fontSize = 44.sp,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold
                 )
             }
 
-            // Top-Right Quick Status Buttons + Menu Drawer Button
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Split Bento Layout: Left Spotlight Hero + Right Bento Grid
             Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(28.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                QuickIconButton(icon = Icons.Default.Menu, onClick = onOpenDrawer)
-                QuickIconButton(icon = Icons.Default.Wifi) {}
-                QuickIconButton(icon = Icons.Default.Notifications) {}
-                QuickIconButton(icon = Icons.Default.Person) {}
+                // Left Spotlight Hero Card
+                if (heroApp != null) {
+                    SpotlightHeroCard(
+                        appItem = heroApp,
+                        onClick = { onAppClick(heroApp) },
+                        onLongClick = { onAppLongClick(heroApp) },
+                        modifier = Modifier
+                            .width(320.dp)
+                            .fillMaxHeight(0.92f)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .width(320.dp)
+                            .fillMaxHeight(0.92f)
+                            .clip(RoundedCornerShape(40.dp))
+                            .background(Color(0x38FFF6EA)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No Apps Available", color = CloudCream, fontSize = 18.sp)
+                    }
+                }
+
+                // Right Bento Tile Grid (2 columns x 3 rows)
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(0.92f),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    items(gridApps, key = { it.packageName }) { app ->
+                        BentoAppCard(
+                            appItem = app,
+                            isAutoStart = app.packageName == autoStartPackage,
+                            onClick = { onAppClick(app) },
+                            onLongClick = { onAppLongClick(app) }
+                        )
+                    }
+                }
+            }
+
+            // Bottom Action Bar Pills
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(20.dp)
+                ) {
+                    ActionButtonPill(label = "Search", icon = Icons.Default.Search, onClick = onNavigateToAllApps)
+                    ActionButtonPill(label = "Edit Home", icon = Icons.Default.Settings, onClick = { showEditDialog = true })
+                    ActionButtonPill(label = "Settings", icon = Icons.Default.Settings, onClick = onNavigateToSettings)
+                }
             }
         }
 
-        // Middle Section: "Your apps" Horizontal Row
-        Column(
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Text(
-                text = "Your apps",
-                color = Color.White,
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Bold
+        // Edit Home Customization Dialog
+        if (showEditDialog) {
+            AlertDialog(
+                onDismissRequest = { showEditDialog = false },
+                containerColor = Color(0xFA2B2824),
+                titleContentColor = CloudCream,
+                textContentColor = CloudTextWhite,
+                title = { Text("Customize Home Screen") },
+                text = {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(360.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        item {
+                            Text("Select Apps to show on Home:", color = CloudCream, fontWeight = FontWeight.Bold)
+                        }
+                        items(apps, key = { it.packageName }) { app ->
+                            val isFav = favoritePackages.contains(app.packageName)
+                            val isSpotlight = spotlightPackage == app.packageName
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(Color(0x33FFFFFF))
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    AsyncImage(model = app.icon, contentDescription = null, modifier = Modifier.size(32.dp))
+                                    Text(app.appName, color = Color.White, fontSize = 14.sp)
+                                }
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Button(
+                                        onClick = { onToggleFavorite(app.packageName) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = if (isFav) CloudTerracotta else Color(0xFF3B3733)),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(if (isFav) "On Home" else "Add", fontSize = 12.sp)
+                                    }
+                                    Button(
+                                        onClick = { onSetSpotlightApp(if (isSpotlight) null else app.packageName) },
+                                        colors = ButtonDefaults.buttonColors(containerColor = if (isSpotlight) Color(0xFFE8641A) else Color(0xFF3B3733)),
+                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                    ) {
+                                        Text(if (isSpotlight) "Spotlight" else "Set Banner", fontSize = 12.sp)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { showEditDialog = false }) {
+                        Text("Done", color = CloudTerracotta)
+                    }
+                }
             )
+        }
+    }
+}
 
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                contentPadding = PaddingValues(vertical = 12.dp)
+@Composable
+fun SpotlightHeroCard(
+    appItem: AppItem,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var isFocused by remember { mutableStateOf(false) }
+    var isHovered by remember { mutableStateOf(false) }
+    val active = isFocused || isHovered
+    val scale by animateFloatAsState(targetValue = if (active) 1.03f else 1.0f, label = "scale")
+
+    Card(
+        modifier = modifier
+            .scale(scale)
+            .onFocusChanged { isFocused = it.isFocused }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            androidx.compose.ui.input.pointer.PointerEventType.Enter -> isHovered = true
+                            androidx.compose.ui.input.pointer.PointerEventType.Exit -> isHovered = false
+                        }
+                    }
+                }
+            }
+            .focusable()
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { onClick() },
+                    onLongPress = { onLongClick() }
+                )
+            },
+        shape = RoundedCornerShape(40.dp),
+        border = BorderStroke(3.dp, if (active) Color(0xFFFFD08A) else Color(0x99FFFFFF)),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFF7943F)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (active) 32.dp else 16.dp
+        )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color(0xFFFFB067), Color(0xFFE8641A), Color(0xFFC73F06))
+                    )
+                )
+                .padding(32.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxSize()
             ) {
-                items(favoriteApps, key = { it.packageName }) { app ->
-                    AppCardSquircle(
-                        appItem = app,
-                        isAutoStart = app.packageName == autoStartPackage,
-                        onCLick = { onAppClick(app) },
-                        onLongClick = { onAppLongClick(app) }
+                Box(
+                    modifier = Modifier
+                        .size(120.dp)
+                        .clip(RoundedCornerShape(32.dp))
+                        .background(Color.White.copy(alpha = 0.25f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    AsyncImage(
+                        model = appItem.icon,
+                        contentDescription = appItem.appName,
+                        modifier = Modifier.size(80.dp)
                     )
                 }
 
-                item {
-                    // All Apps Card at end of shelf
-                    AllAppsCard(onClick = onNavigateToAllApps)
-                }
-            }
-        }
+                Spacer(modifier = Modifier.height(24.dp))
 
-        // Bottom Action Bar Pills
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                ActionButtonPill(label = "Search", icon = Icons.Default.Search, onClick = onNavigateToAllApps)
-                ActionButtonPill(label = "Inputs", icon = Icons.Default.Tv, onClick = {})
-                ActionButtonPill(label = "Settings", icon = Icons.Default.Settings, onClick = onNavigateToSettings)
+                Text(
+                    text = appItem.appName,
+                    color = Color.White,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 2
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "cloudappplayer",
+                    color = CloudCream,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium
+                )
             }
         }
     }
 }
 
 @Composable
-fun AppCardSquircle(
+fun BentoAppCard(
     appItem: AppItem,
     isAutoStart: Boolean,
-    onCLick: () -> Unit,
+    onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var isHovered by remember { mutableStateOf(false) }
     val active = isFocused || isHovered
-    val scale by animateFloatAsState(targetValue = if (active) 1.15f else 1.0f, label = "scale")
+    val scale by animateFloatAsState(targetValue = if (active) 1.05f else 1.0f, label = "scale")
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.scale(scale)
-    ) {
-        Surface(
-            modifier = Modifier
-                .size(130.dp, 130.dp)
-                .onFocusChanged { isFocused = it.isFocused }
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            when (event.type) {
-                                androidx.compose.ui.input.pointer.PointerEventType.Enter -> isHovered = true
-                                androidx.compose.ui.input.pointer.PointerEventType.Exit -> isHovered = false
-                            }
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(96.dp)
+            .scale(scale)
+            .onFocusChanged { isFocused = it.isFocused }
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            androidx.compose.ui.input.pointer.PointerEventType.Enter -> isHovered = true
+                            androidx.compose.ui.input.pointer.PointerEventType.Exit -> isHovered = false
                         }
                     }
                 }
-                .focusable()
-                .pointerInput(Unit) {
-                    detectTapGestures(
-                        onTap = { onCLick() },
-                        onLongPress = { onLongClick() }
-                    )
-                },
-            shape = RoundedCornerShape(32.dp),
-            color = if (active) Color(0xFFFFF8F2) else Color(0xCCF7E1D3),
-            border = if (active) BorderStroke(3.dp, CloudTerracotta) else null,
-            shadowElevation = if (active) 16.dp else 4.dp
+            }
+            .focusable()
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { onClick() },
+                    onLongPress = { onLongClick() }
+                )
+            },
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(2.dp, if (active) Color(0xFFFFD08A) else Color(0x99FFFFFF)),
+        colors = CardDefaults.cardColors(
+            containerColor = if (active) Color(0x90FFFAF3) else Color(0x40FFF6EA)
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (active) 20.dp else 8.dp
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(70.dp)
-                        .clip(CircleShape)
-                        .background(CloudTerracotta),
-                    contentAlignment = Alignment.Center
-                ) {
-                    AsyncImage(
-                        model = appItem.icon,
-                        contentDescription = appItem.appName,
-                        modifier = Modifier.size(46.dp)
-                    )
-                }
+            AsyncImage(
+                model = appItem.icon,
+                contentDescription = appItem.appName,
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(RoundedCornerShape(14.dp))
+            )
 
-                if (isAutoStart) {
-                    Badge(
-                        containerColor = CloudTerracotta,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FlashOn,
-                            contentDescription = "Auto",
-                            tint = Color.White,
-                            modifier = Modifier.size(12.dp)
-                        )
-                    }
+            Text(
+                text = appItem.appName,
+                color = Color(0xFF3B1704),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (isAutoStart) {
+                Badge(containerColor = CloudTerracotta) {
+                    Icon(
+                        imageVector = Icons.Default.FlashOn,
+                        contentDescription = "Auto",
+                        tint = Color.White,
+                        modifier = Modifier.size(10.dp)
+                    )
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        Text(
-            text = appItem.appName,
-            color = if (active) Color.White else CloudCream,
-            fontSize = 15.sp,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-            maxLines = 1
-        )
     }
 }
+
 
 @Composable
 fun AllAppsCard(onClick: () -> Unit) {
@@ -864,6 +1078,7 @@ fun AllAppsView(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 160.dp),
             state = gridState,
+            contentPadding = PaddingValues(top = 24.dp, bottom = 32.dp),
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(Unit) {
@@ -1147,11 +1362,11 @@ fun AppCard(
     var isFocused by remember { mutableStateOf(false) }
     var isHovered by remember { mutableStateOf(false) }
     val active = isFocused || isHovered
-    val scale by animateFloatAsState(targetValue = if (active) 1.08f else 1.0f, label = "scale")
+    val scale by animateFloatAsState(targetValue = if (active) 1.07f else 1.0f, label = "scale")
 
     Card(
         modifier = Modifier
-            .size(160.dp, 180.dp)
+            .size(140.dp, 140.dp)
             .scale(scale)
             .onFocusChanged { isFocused = it.isFocused }
             .pointerInput(Unit) {
@@ -1172,52 +1387,67 @@ fun AppCard(
                     onLongPress = { onLongClick() }
                 )
             },
-        shape = RoundedCornerShape(20.dp),
-        border = if (active) BorderStroke(2.dp, CloudTerracotta) else BorderStroke(1.dp, Color(0x33FFFFFF)),
+        shape = RoundedCornerShape(36.dp),
+        border = BorderStroke(2.dp, if (active) Color(0xFFFFD08A) else Color(0x99FFFFFF)),
         colors = CardDefaults.cardColors(
-            containerColor = if (active) Color(0xEE262422) else Color(0xCC262422)
+            containerColor = if (active) Color(0x70FFFAF3) else Color(0x38FFF6EA)
         ),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = if (active) 12.dp else 4.dp
+            defaultElevation = if (active) 24.dp else 10.dp
         )
     ) {
-        Box(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Bottom Cloud Bank with reduced opacity (75% / C2)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .align(Alignment.BottomCenter)
+                    .background(Color(0xC2FFF6EA))
+            )
+
+            // Content: Prominent App Icon & Title
             Column(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
+                Spacer(modifier = Modifier.height(2.dp))
                 AsyncImage(
                     model = appItem.icon,
                     contentDescription = appItem.appName,
                     modifier = Modifier
-                        .size(72.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .size(84.dp)
+                        .clip(RoundedCornerShape(18.dp))
                 )
-                Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = appItem.appName,
-                    color = CloudTextWhite,
+                    color = Color(0xFF3B1704),
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.Bold,
                     maxLines = 1,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.padding(bottom = 2.dp)
                 )
             }
 
+            // Auto-start badge indicator
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
+                    .padding(8.dp)
                     .clickable { onLongClick() }
             ) {
                 Badge(
-                    containerColor = if (isAutoStart) CloudTerracotta else Color(0xFF423E38)
+                    containerColor = if (isAutoStart) CloudTerracotta else Color(0xAA3B1704)
                 ) {
                     Icon(
                         imageVector = if (isAutoStart) Icons.Default.FlashOn else Icons.Default.Settings,
                         contentDescription = "Config",
                         tint = Color.White,
-                        modifier = Modifier.size(12.dp)
+                        modifier = Modifier.size(10.dp)
                     )
                 }
             }
