@@ -566,9 +566,9 @@ fun SpotlightHeroCard(
                 )
             },
         shape = RoundedCornerShape(40.dp),
-        border = BorderStroke(3.dp, if (active) Color(0xFFFFD08A) else Color(0x99FFFFFF)),
+        border = BorderStroke(3.dp, if (active) NeonCyan else Color(0x6600F0FF)),
         colors = CardDefaults.cardColors(
-            containerColor = Color(0xFFF7943F)
+            containerColor = Color(0xFF141722)
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = if (active) 32.dp else 16.dp
@@ -579,7 +579,7 @@ fun SpotlightHeroCard(
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color(0xFFFFB067), Color(0xFFE8641A), Color(0xFFC73F06))
+                        colors = listOf(Color(0xFF1E2235), Color(0xFF141722), Color(0xFF0B0D13))
                     )
                 )
                 .padding(32.dp),
@@ -594,7 +594,7 @@ fun SpotlightHeroCard(
                     modifier = Modifier
                         .size(120.dp)
                         .clip(RoundedCornerShape(32.dp))
-                        .background(Color.White.copy(alpha = 0.25f)),
+                        .background(NeonCyan.copy(alpha = 0.15f)),
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
@@ -618,10 +618,10 @@ fun SpotlightHeroCard(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "cloudappplayer",
-                    color = CloudCream,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Medium
+                    text = "FEATURED SPOTLIGHT",
+                    color = NeonCyan,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -665,9 +665,9 @@ fun BentoAppCard(
                 )
             },
         shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(2.dp, if (active) Color(0xFFFFD08A) else Color(0x99FFFFFF)),
+        border = BorderStroke(2.dp, if (active) NeonCyan else Color(0x3300F0FF)),
         colors = CardDefaults.cardColors(
-            containerColor = if (active) Color(0x90FFFAF3) else Color(0x40FFF6EA)
+            containerColor = if (active) Color(0xE61E2235) else Color(0xCC141722)
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = if (active) 20.dp else 8.dp
@@ -690,7 +690,7 @@ fun BentoAppCard(
 
             Text(
                 text = appItem.appName,
-                color = Color(0xFF3B1704),
+                color = Color.White,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -698,11 +698,11 @@ fun BentoAppCard(
             )
 
             if (isAutoStart) {
-                Badge(containerColor = CloudTerracotta) {
+                Badge(containerColor = NeonCyan) {
                     Icon(
                         imageVector = Icons.Default.FlashOn,
                         contentDescription = "Auto",
-                        tint = Color.White,
+                        tint = Color.Black,
                         modifier = Modifier.size(10.dp)
                     )
                 }
@@ -1201,22 +1201,22 @@ fun AppCard(
                 )
             },
         shape = RoundedCornerShape(36.dp),
-        border = BorderStroke(2.dp, if (active) Color(0xFFFFD08A) else Color(0x99FFFFFF)),
+        border = BorderStroke(2.dp, if (active) NeonCyan else Color(0x3300F0FF)),
         colors = CardDefaults.cardColors(
-            containerColor = if (active) Color(0x70FFFAF3) else Color(0x38FFF6EA)
+            containerColor = if (active) Color(0xE61E2235) else Color(0xCC141722)
         ),
         elevation = CardDefaults.cardElevation(
             defaultElevation = if (active) 24.dp else 10.dp
         )
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Bottom Cloud Bank with reduced opacity (75% / C2)
+            // Bottom Glass Accent Bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp)
+                    .height(48.dp)
                     .align(Alignment.BottomCenter)
-                    .background(Color(0xC2FFF6EA))
+                    .background(Color(0x331E2235))
             )
 
             // Content: Prominent App Icon & Title
@@ -1237,7 +1237,7 @@ fun AppCard(
                 )
                 Text(
                     text = appItem.appName,
-                    color = Color(0xFF3B1704),
+                    color = Color.White,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
@@ -1254,12 +1254,12 @@ fun AppCard(
                     .clickable { onLongClick() }
             ) {
                 Badge(
-                    containerColor = if (isAutoStart) CloudTerracotta else Color(0xAA3B1704)
+                    containerColor = if (isAutoStart) NeonCyan else Color(0x661E2235)
                 ) {
                     Icon(
                         imageVector = if (isAutoStart) Icons.Default.FlashOn else Icons.Default.Settings,
                         contentDescription = "Config",
-                        tint = Color.White,
+                        tint = if (isAutoStart) Color.Black else Color.White,
                         modifier = Modifier.size(10.dp)
                     )
                 }

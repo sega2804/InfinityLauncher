@@ -22,6 +22,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CloudApp Launcher"
+rootProject.name = "InfinityLauncher"
 include(":app")
  

@@ -5,15 +5,15 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 
 private val CloudColorScheme = darkColorScheme(
-    primary = CloudTerracotta,
-    onPrimary = CloudTextWhite,
-    secondary = CloudCream,
-    onSecondary = CloudWarmDarkBg,
-    tertiary = CloudTerracotta,
-    background = CloudWarmDarkBg,
-    onBackground = CloudTextWhite,
-    surface = CloudCardBg,
-    onSurface = CloudTextWhite
+    primary = NeonCyan,
+    onPrimary = ObsidianBackground,
+    secondary = NeonViolet,
+    onSecondary = TextWhite,
+    tertiary = NeonCyan,
+    background = ObsidianBackground,
+    onBackground = TextWhite,
+    surface = ObsidianCardBg,
+    onSurface = TextWhite
 )
 
 @Composable
